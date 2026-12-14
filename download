@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local database and uploaded files (never publish these)
+db.sqlite3
+media/
+
+# Tester accounts and any real data
+tester_accounts.csv
+testers.csv
+REAL_SCHOOLS_TO_ADD.csv
+
+# Secrets and local settings
+.env
+*.env
+local_settings.py
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
