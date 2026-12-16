@@ -36,4 +36,4 @@ For the user test, the system was put online on a free PythonAnywhere account, w
 This is an academic prototype. It needs an internet connection, uses SQLite and free hosting, and evidence upload is basic (no photo preview yet). Twelve colleagues tested it once, with a mean usability score of 61.0 out of 100, so the result describes this setting only. It is not an official release of the Authority and is not ready to hold real school records.
 
 ## Author
-**Munira Mahdi Abubakar** · [LinkedIn](https://www.linkedin.com/in/YOUR-LINKEDIN-NAME)
+**Munira Mahdi Abubakar** · [LinkedIn](https://www.linkedin.com/in/munira-abubakar-6575b6282?utm_source=share_via&utm_content=profile&utm_medium=member_android)
