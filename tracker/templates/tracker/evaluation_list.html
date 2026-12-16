@@ -1,0 +1,12 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4><i class="bi bi-clipboard2-check me-2 text-success"></i>Evaluations</h4>
+{% if role == 'lead' %}<a class="btn btn-primary" href="{% url 'evaluation_new' %}">New evaluation</a>{% endif %}</div>
+<form class="row g-2 mb-3"><div class="col-md-4"><select name="school" class="form-select" onchange="this.form.submit()">
+<option value="">All schools</option>{% for s in schools %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div></form>
+<div class="card"><div class="card-body p-2 table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>School</th><th>Visit date</th><th>Overall</th><th>Status</th><th>Lead</th><th></th></tr></thead><tbody>
+{% for e in evaluations %}<tr><td>{{ e.school }}</td><td>{{ e.visit_date }}</td><td>{% if e.overall_grade %}<span class="badge grade-{{ e.overall_grade }}">{{ e.overall_grade }} &middot; {{ e.overall_name }}</span>{% else %}-{% endif %}</td><td><span class="badge status-{{ e.status }}">{{ e.get_status_display }}</span></td>
+<td>{{ e.lead_evaluator.get_full_name|default:e.lead_evaluator.username }}</td><td><a href="{% url 'evaluation_detail' e.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty-state"><i class="bi bi-clipboard2-check"></i>No evaluations yet.{% if role == 'lead' %} Press the green <strong>New evaluation</strong> button to start the first one.{% else %} They appear here once a lead evaluator starts one.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

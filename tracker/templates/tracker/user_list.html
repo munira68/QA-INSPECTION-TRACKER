@@ -1,0 +1,11 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>Users</h4><a class="btn btn-primary" href="{% url 'user_new' %}"><i class="bi bi-person-plus me-1"></i>Add a user</a></div>
+<table class="table table-striped bg-white"><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>School</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td>
+<td>{% if u.profile %}{{ u.profile.get_role_display }}{% elif u.is_superuser %}Administrator{% else %}-{% endif %}</td>
+<td>{{ u.profile.school|default:"" }}</td>
+<td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Switched off</span>{% endif %}</td>
+<td class="text-nowrap"><a href="{% url 'user_edit' u.pk %}">Edit</a> · <a href="{% url 'user_password' u.pk %}">Reset password</a></td></tr>
+{% endfor %}</tbody></table>
+{% endblock %}

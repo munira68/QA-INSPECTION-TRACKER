@@ -1,0 +1,36 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h4 class="mb-0">School records <small class="text-muted">Form 02</small></h4>
+<p class="text-muted">{{ ev.school }} &middot; visit {{ ev.visit_date }}</p>
+{% include "tracker/_form_nav.html" with active="form02" %}
+{% if not editable %}<div class="alert alert-secondary py-2 small">This evaluation can no longer be edited, so the records are shown for reading only.</div>{% endif %}
+<form method="post" {% if editable %}data-autosave="server"{% endif %}>{% csrf_token %}
+{% for sec in sections %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>{{ sec.title }}</h6>
+ <div class="table-responsive">
+ <table class="table table-sm table-bordered align-middle bg-white mb-0">
+  <thead class="table-light"><tr><th style="width:3rem">S/N</th><th>Record</th><th style="width:9rem">Available?</th><th style="width:9rem">Up to date?</th><th>Remark</th></tr></thead>
+  <tbody>
+  {% for c in sec.rows %}
+   <tr><td>{{ c.item.number }}</td><td>{{ c.item.name }}</td>
+    <td><select class="form-select form-select-sm" name="rec_{{ c.pk }}_avail" {% if not editable %}disabled{% endif %}>
+     <option value="">-</option><option value="1" {% if c.available is True %}selected{% endif %}>Yes</option><option value="0" {% if c.available is False %}selected{% endif %}>No</option></select></td>
+    <td><select class="form-select form-select-sm" name="rec_{{ c.pk }}_upd" {% if not editable %}disabled{% endif %}>
+     <option value="">-</option><option value="1" {% if c.up_to_date is True %}selected{% endif %}>Yes</option><option value="0" {% if c.up_to_date is False %}selected{% endif %}>No</option></select></td>
+    <td><input class="form-control form-control-sm" name="rec_{{ c.pk }}_remark" maxlength="250" value="{{ c.remark }}" {% if not editable %}disabled{% endif %}></td></tr>
+  {% endfor %}
+  </tbody>
+ </table></div>
+</div></div>
+{% endfor %}
+<div class="card shadow-sm mb-3"><div class="card-body"><div class="row g-2">
+ <div class="col-md-6"><label class="form-label small mb-0">Observation</label>
+  <textarea name="records_observation" rows="4" class="form-control" {% if not editable %}disabled{% endif %}>{{ ev.records_observation }}</textarea></div>
+ <div class="col-md-6"><label class="form-label small mb-0">Recommendation</label>
+  <textarea name="records_recommendation" rows="4" class="form-control" {% if not editable %}disabled{% endif %}>{{ ev.records_recommendation }}</textarea></div>
+</div></div></div>
+{% if editable %}<button class="btn btn-primary" name="save">Save school records</button>{% endif %}
+<a class="btn btn-link" href="{% url 'evaluation_detail' ev.pk %}">Back</a>
+</form>
+{% endblock %}

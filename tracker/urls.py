@@ -1,0 +1,40 @@
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from . import views as v
+
+urlpatterns = [
+    path("login/", v.SignInView.as_view(), name="login"),
+    path("users/", v.user_list, name="user_list"),
+    path("users/new/", v.user_form, name="user_new"),
+    path("users/<int:pk>/edit/", v.user_form, name="user_edit"),
+    path("users/<int:pk>/password/", v.user_reset_password, name="user_password"),
+    path("password/", v.ChangePasswordView.as_view(), name="password_change"),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("", v.dashboard, name="dashboard"),
+    path("schools/", v.school_list, name="school_list"),
+    path("schools/new/", v.school_form, name="school_new"),
+    path("schools/<int:pk>/edit/", v.school_form, name="school_edit"),
+    path("evaluations/", v.evaluation_list, name="evaluation_list"),
+    path("evaluations/new/", v.evaluation_create, name="evaluation_new"),
+    path("evaluations/<int:pk>/", v.evaluation_detail, name="evaluation_detail"),
+    path("evaluations/<int:pk>/edit/", v.evaluation_edit, name="evaluation_edit"),
+    path("evaluations/<int:pk>/review/", v.evaluation_review, name="evaluation_review"),
+    path("evaluations/<int:pk>/records/", v.records_form, name="evaluation_records"),
+    path("evaluations/<int:pk>/enrolment/", v.enrolment_form, name="evaluation_enrolment"),
+    path("evaluations/<int:eval_pk>/lessons/", v.lesson_list, name="lesson_list"),
+    path("evaluations/<int:eval_pk>/lessons/new/", v.lesson_form, name="lesson_new"),
+    path("evaluations/<int:eval_pk>/lessons/<int:pk>/edit/", v.lesson_form, name="lesson_edit"),
+    path("lessons/<int:pk>/", v.lesson_detail, name="lesson_detail"),
+    path("lessons/<int:pk>/delete/", v.lesson_delete, name="lesson_delete"),
+    path("evaluations/<int:pk>/report.pdf", v.report_pdf, name="report_pdf"),
+    path("evaluations/<int:eval_pk>/recommendations/new/", v.recommendation_add, name="recommendation_add"),
+    path("evaluations/<int:eval_pk>/followthrough/new/", v.followthrough_add, name="followthrough_add"),
+    path("recommendations/", v.recommendation_list, name="recommendation_list"),
+    path("recommendations/<int:pk>/", v.recommendation_detail, name="recommendation_detail"),
+    path("followthrough/", v.followthrough_list, name="followthrough_list"),
+    path("followthrough/<int:pk>/report.pdf", v.followthrough_pdf, name="followthrough_pdf"),
+    path("followthrough/<int:pk>/", v.followthrough_detail, name="followthrough_detail"),
+    path("summary/", v.summary, name="summary"),
+    path("audit/", v.audit_log, name="audit_log"),
+]

@@ -1,0 +1,30 @@
+{% comment %}REUSABLE COMPONENT (POLYMORPHISM): one table for any headcount rows, enrolment (classes) or staff (categories).
+   It shows row.label, whatever the kind of row is.
+   Context: groups, prefix (enr or stf), first_col (heading), editable.{% endcomment %}
+{% for g in groups %}
+<h6 class="mt-3">{{ g.title }}</h6>
+<div class="table-responsive">
+<table class="table table-sm table-bordered align-middle bg-white headcount" data-prefix="{{ prefix }}">
+ <thead class="table-light">
+  <tr><th rowspan="2" style="min-width:9rem">{{ first_col }}</th><th colspan="3" class="text-center">Enrolled</th><th colspan="3" class="text-center">Attended</th></tr>
+  <tr class="small"><th class="text-center">Male</th><th class="text-center">Female</th><th class="text-center">Total</th>
+   <th class="text-center">Male</th><th class="text-center">Female</th><th class="text-center">Total</th></tr>
+ </thead>
+ <tbody>
+ {% for r in g.rows %}
+  <tr>
+   <td class="text-nowrap">{{ r.label }}</td>
+   <td><input type="number" min="0" max="20000" step="1" inputmode="numeric" class="form-control form-control-sm" name="{{ prefix }}_{{ r.pk }}_em" value="{{ r.em|default_if_none:'' }}" {% if not editable %}disabled{% endif %}></td>
+   <td><input type="number" min="0" max="20000" step="1" inputmode="numeric" class="form-control form-control-sm" name="{{ prefix }}_{{ r.pk }}_ef" value="{{ r.ef|default_if_none:'' }}" {% if not editable %}disabled{% endif %}></td>
+   <td class="text-center fw-semibold row-total">{{ r.et }}</td>
+   <td><input type="number" min="0" max="20000" step="1" inputmode="numeric" class="form-control form-control-sm" name="{{ prefix }}_{{ r.pk }}_am" value="{{ r.am|default_if_none:'' }}" {% if not editable %}disabled{% endif %}></td>
+   <td><input type="number" min="0" max="20000" step="1" inputmode="numeric" class="form-control form-control-sm" name="{{ prefix }}_{{ r.pk }}_af" value="{{ r.af|default_if_none:'' }}" {% if not editable %}disabled{% endif %}></td>
+   <td class="text-center fw-semibold row-total">{{ r.at }}</td>
+  </tr>
+ {% endfor %}
+ </tbody>
+ <tfoot class="table-light fw-semibold"><tr><td>Total</td>
+  {% for t in g.totals %}<td class="text-center col-total">{{ t }}</td>{% endfor %}</tr></tfoot>
+</table>
+</div>
+{% endfor %}

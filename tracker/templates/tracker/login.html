@@ -1,0 +1,49 @@
+{% extends "tracker/base.html" %}
+{% block anonymous %}
+<div class="login-wrap">
+ <div class="login-card">
+  <div class="login-side">
+   <div class="brand-mark"><i class="bi bi-patch-check-fill"></i></div>
+   <h3 class="text-white mb-2">QA Evaluation Tracker</h3>
+   <div style="color:var(--gold-400)">Zamfara State Education Quality Assurance</div>
+  </div>
+  <div class="login-form">
+   <h4 class="mb-1">Sign in</h4>
+   <p class="text-muted">Use the account given to you by the administrator.</p>
+   {% if form.errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% empty %}Wrong username or password.{% endfor %}</div>{% endif %}
+   <form method="post" id="signin">{% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="mb-3"><label class="form-label" for="id_username">Username</label>
+     <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>
+      <input id="id_username" name="username" class="form-control" autocomplete="username" autocapitalize="none" autofocus required></div></div>
+    <div class="mb-3"><label class="form-label" for="id_password">Password</label>
+     <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input id="id_password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+      <button class="btn btn-outline-secondary" type="button" id="show-pw" aria-label="Show password"><i class="bi bi-eye"></i></button></div></div>
+    <div class="form-check mb-3">
+     <input class="form-check-input" type="checkbox" name="remember" id="remember" checked>
+     <label class="form-check-label" for="remember">Keep me signed in on this device for 14 days</label>
+     <div class="form-text">Do not tick this on a shared computer.</div>
+    </div>
+    <button class="btn btn-primary w-100 py-2">Sign in</button>
+   </form>
+   <script>
+   (function () {
+     // Comeback users: the username is remembered on this device (never the password) when Remember me is ticked.
+     var user = document.getElementById("id_username"), pw = document.getElementById("id_password");
+     var box = document.getElementById("remember"), KEY = "qa-last-username";
+     function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+     var last = get();
+     if (last && !user.value) { user.value = last; pw.focus(); }
+     document.getElementById("signin").addEventListener("submit", function () {
+       try { if (box.checked) localStorage.setItem(KEY, user.value.trim()); else localStorage.removeItem(KEY); } catch (e) {}
+     });
+     document.getElementById("show-pw").addEventListener("click", function () {
+       pw.type = pw.type === "password" ? "text" : "password";
+     });
+   })();
+   </script>
+  </div>
+ </div>
+</div>
+{% endblock %}

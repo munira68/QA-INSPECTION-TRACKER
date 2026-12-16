@@ -1,0 +1,87 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-2">
+ <div><h4 class="mb-0">Follow-through evaluation <small class="text-muted">Form 05</small></h4>
+  <span class="text-muted">{{ ev.school }} &middot; {{ ev.school.lga }}</span></div>
+ <span class="badge fs-6 {% if ft.completed %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ ft.status }}</span>
+</div>
+<div class="small text-muted mb-3">Previous evaluation: <a href="{% url 'evaluation_detail' ev.pk %}">{{ ev.visit_date }}</a>
+ (overall {{ ev.overall_grade|default:"-" }} {{ ev.overall_name }}) &middot; planned follow-through: {{ ft.planned_date }}
+ {% if ft.closed_on %}&middot; closed {{ ft.closed_on }}{% endif %}
+ &middot; <a href="{% url 'followthrough_pdf' ft.pk %}" target="_blank">Report (PDF)</a></div>
+{% if errors %}<div class="alert alert-danger"><strong>Your work is saved, but the follow-through cannot be closed yet:</strong>
+ <ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% if not editable and not ft.completed %}<div class="alert alert-secondary py-2 small">Only the evaluators of the original team can fill in this form. It is shown here for reading.</div>{% endif %}
+<form method="post" {% if editable %}data-autosave="server"{% endif %}>{% csrf_token %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>School and date</h6>
+ <div class="row small g-2 mb-2">
+  <div class="col-md-4"><strong>School:</strong> {{ ev.school.name }}</div>
+  <div class="col-md-4"><strong>Code:</strong> {{ ev.school.school_code|default:"-" }}</div>
+  <div class="col-md-4"><strong>Head:</strong> {{ ev.school.head_name|default:"-" }} {{ ev.school.head_phone }}</div>
+ </div>
+ {% if editable %}
+ <div style="max-width:18rem"><label class="form-label small mb-0">{{ form.present_date.label }}</label>{{ form.present_date }}
+  {% for e in form.present_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+ {% else %}<div class="small"><strong>Date of present evaluation:</strong> {{ ft.present_date|default:"-" }}</div>{% endif %}
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>Observations from the previous evaluation and action taken</h6>
+ <p class="small text-muted">These are the recommendations of the previous evaluation. For each one, record the action the school has taken and what you found at this visit.</p>
+ {% if items %}
+ <div class="table-responsive"><table class="table table-bordered align-middle bg-white mb-0">
+  <thead class="table-light"><tr><th style="width:2.5rem">No.</th><th style="width:34%">Observation (recommendation)</th><th>Action taken by the school</th><th style="width:12rem">Status found</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+   <tr><td>{{ forloop.counter }}</td>
+    <td class="small"><strong>{{ it.recommendation.aspect.name }}</strong><br>{{ it.recommendation.action_required }}
+     <div class="text-muted mt-1">Owner: {{ it.recommendation.owner }} &middot; due {{ it.recommendation.due_date }}</div></td>
+    <td>{% if editable %}<textarea name="item_{{ it.pk }}_action" rows="3" class="form-control form-control-sm">{{ it.action_taken }}</textarea>{% else %}{{ it.action_taken|linebreaksbr|default:"-" }}{% endif %}</td>
+    <td>{% if editable %}<select name="item_{{ it.pk }}_status" class="form-select form-select-sm"><option value="">-</option>
+     {% for k, label in status_choices %}<option value="{{ k }}" {% if it.status_at_visit == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+     {% else %}{{ it.get_status_at_visit_display|default:"-" }}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+ {% else %}<p class="text-muted mb-0">The previous evaluation has no recommendations to follow up.</p>{% endif %}
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>Learners: enrolment and attendance</h6>
+ {% include "tracker/_headcount_table.html" with groups=learner_groups prefix="enr" first_col="Class" %}
+</div></div>
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>Staff (personnel)</h6>
+ {% include "tracker/_headcount_table.html" with groups=staff_groups prefix="stf" first_col="Category of staff" %}
+ <p class="mb-0 mt-2"><strong>Teacher/learner ratio:</strong> {{ ft.teacher_learner_ratio|default:"not available until learners and permanent teachers are entered" }}</p>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>Comments by the lead evaluator</h6>
+ {% if editable %}{{ form.lead_comments }}{% else %}<p class="mb-0">{{ ft.lead_comments|linebreaksbr|default:"-" }}</p>{% endif %}
+ {% if ft.lead_evaluator %}<p class="small text-muted mt-2 mb-0">Lead evaluator: {{ ft.lead_evaluator.get_full_name|default:ft.lead_evaluator.username }}</p>{% endif %}
+</div></div>
+
+{% if editable %}
+<button class="btn btn-outline-primary" name="save">Save</button>
+{% if can_close %}<button class="btn btn-success" name="close" onclick="return confirm('Close this follow-through? It can no longer be edited.');">Close follow-through</button>{% endif %}
+{% endif %}
+<a class="btn btn-link" href="{% url 'followthrough_list' %}">Back to the list</a>
+</form>
+<script>
+document.querySelectorAll('table.headcount').forEach(function (table) {
+  function recalc() {
+    var colSums = [0, 0, 0, 0, 0, 0];
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      var v = Array.prototype.map.call(tr.querySelectorAll('input[type=number]'), function (i) { return parseInt(i.value, 10) || 0; });
+      var totals = tr.querySelectorAll('.row-total');
+      totals[0].textContent = v[0] + v[1]; totals[1].textContent = v[2] + v[3];
+      [v[0], v[1], v[0] + v[1], v[2], v[3], v[2] + v[3]].forEach(function (x, i) { colSums[i] += x; });
+    });
+    table.querySelectorAll('.col-total').forEach(function (td, i) { td.textContent = colSums[i]; });
+  }
+  table.addEventListener('input', recalc);
+});
+</script>
+{% endblock %}

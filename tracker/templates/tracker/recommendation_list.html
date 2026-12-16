@@ -1,0 +1,20 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>Recommendations</h4>
+<a class="btn btn-outline-secondary" href="?status={{ status }}&school={{ school }}&lga={{ lga }}&export=csv">Export CSV</a></div>
+<form class="row g-2 mb-3">
+ <div class="col-md-3"><select name="status" class="form-select"><option value="">All statuses</option>
+  {% for k, l in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option></select></div>
+ <div class="col-md-4"><select name="school" class="form-select"><option value="">All schools</option>
+  {% for s in schools %}<option value="{{ s.pk }}" {% if school == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><select name="lga" class="form-select"><option value="">All LGAs</option>
+  {% for l in lgas %}<option value="{{ l }}" {% if lga == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+<table class="table table-striped bg-white"><thead><tr><th>School</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>
+{% for r in recs %}<tr><td>{{ r.evaluation.school }}</td><td><a href="{% url 'recommendation_detail' r.pk %}">{{ r.action_required|truncatechars:80 }}</a></td><td>{{ r.owner }}</td><td>{{ r.due_date }}</td>
+<td>{% if r.is_overdue %}<span class="badge badge-overdue">Overdue</span>{% else %}<span class="badge text-bg-secondary">{{ r.get_status_display }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty-state"><i class="bi bi-list-task"></i>No recommendations to show. They appear here after an evaluation is approved, or change the filters above.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

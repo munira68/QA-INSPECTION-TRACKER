@@ -1,0 +1,43 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h4 class="mb-0">Enrolment, attendance and staff <small class="text-muted">Form 04</small></h4>
+<p class="text-muted">{{ ev.school }} &middot; visit {{ ev.visit_date }}</p>
+{% include "tracker/_form_nav.html" with active="form04" %}
+{% if not editable %}<div class="alert alert-secondary py-2 small">This evaluation can no longer be edited, so the figures are shown for reading only.</div>{% endif %}
+<form method="post" {% if editable %}data-autosave="server"{% endif %}>{% csrf_token %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h5>A. Learners: enrolment and attendance</h5>
+ {% include "tracker/_headcount_table.html" with groups=learner_groups prefix="enr" first_col="Class" %}
+</div></div>
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h5>B. Staff (personnel)</h5>
+ {% include "tracker/_headcount_table.html" with groups=staff_groups prefix="stf" first_col="Category of staff" %}
+</div></div>
+<div class="card shadow-sm mb-3"><div class="card-body"><div class="row g-2">
+ <div class="col-md-6"><label class="form-label small mb-0">Observation / comments</label>
+  <textarea name="enrolment_comments" rows="4" class="form-control" {% if not editable %}disabled{% endif %}>{{ ev.enrolment_comments }}</textarea></div>
+ <div class="col-md-6"><label class="form-label small mb-0">Recommendation</label>
+  <textarea name="enrolment_recommendation" rows="4" class="form-control" {% if not editable %}disabled{% endif %}>{{ ev.enrolment_recommendation }}</textarea></div>
+</div></div></div>
+{% if editable %}<button class="btn btn-primary" name="save">Save enrolment and staff</button>{% endif %}
+<a class="btn btn-link" href="{% url 'evaluation_detail' ev.pk %}">Back</a>
+</form>
+<script>
+/* Live totals while typing. The server calculates the same totals when the page is saved. */
+document.querySelectorAll('table.headcount').forEach(function (table) {
+  function recalc() {
+    var colSums = [0, 0, 0, 0, 0, 0];
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      var n = tr.querySelectorAll('input[type=number]');
+      var v = Array.prototype.map.call(n, function (i) { return parseInt(i.value, 10) || 0; });
+      var totals = tr.querySelectorAll('.row-total');
+      totals[0].textContent = v[0] + v[1]; totals[1].textContent = v[2] + v[3];
+      var row = [v[0], v[1], v[0] + v[1], v[2], v[3], v[2] + v[3]];
+      row.forEach(function (x, i) { colSums[i] += x; });
+    });
+    table.querySelectorAll('.col-total').forEach(function (td, i) { td.textContent = colSums[i]; });
+  }
+  table.addEventListener('input', recalc);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% comment %}REUSABLE COMPONENT: one table of indicators rated Outstanding to Very poor.
+   Used by Form 03 (Aspects) and Form 01 (lesson observation).
+   Context: rows (name, numeral, text, value), stem (optional heading row), readonly (optional).{% endcomment %}
+<div class="table-responsive">
+<table class="table table-sm table-bordered align-middle bg-white mb-2 rating-table">
+ <thead class="table-light"><tr>
+  <th style="width:3rem">S/N</th><th>Indicators</th>
+  <th class="text-center small">Outstanding<br>1</th><th class="text-center small">Good<br>2</th>
+  <th class="text-center small">Fair<br>3</th><th class="text-center small">Poor<br>4</th>
+  <th class="text-center small">V. poor<br>5</th>{% if not readonly %}<th style="width:2rem"></th>{% endif %}
+ </tr></thead>
+ <tbody>
+ {% if stem %}<tr><td></td><td colspan="{% if readonly %}6{% else %}7{% endif %}" class="fst-italic">{{ stem }}</td></tr>{% endif %}
+ {% for r in rows %}
+ <tr>
+  <td>{{ r.numeral }}.</td><td>{{ r.text }}</td>
+  {% if readonly %}
+   {% for v in "12345" %}<td class="text-center">{% if r.value|stringformat:"s" == v %}&#10003;{% endif %}</td>{% endfor %}
+  {% else %}
+   {% for v in "12345" %}<td class="text-center"><input class="form-check-input" type="radio" name="{{ r.name }}" value="{{ v }}" {% if r.value|stringformat:"s" == v %}checked{% endif %} aria-label="{{ r.text|truncatechars:40 }} rating {{ v }}"></td>{% endfor %}
+   <td class="text-center"><button type="button" class="btn btn-sm btn-link p-0 text-muted clear-rating" title="Clear this rating">&times;</button></td>
+  {% endif %}
+ </tr>
+ {% endfor %}
+ </tbody>
+</table>
+</div>

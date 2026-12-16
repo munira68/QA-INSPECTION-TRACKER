@@ -1,0 +1,63 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between mb-2">
+ <div><h4 class="mb-0">{{ ev.school }}</h4><span class="text-muted">Visit {{ ev.visit_date }} &middot; {{ ev.school.lga }} &middot; Status: <span class="badge status-{{ ev.status }}">{{ ev.get_status_display }}</span></span></div>
+ <div class="d-flex gap-2 align-items-start">
+  {% if can_edit_lead %}<a class="btn btn-outline-primary" href="{% url 'evaluation_edit' ev.pk %}">Edit evaluation</a>{% endif %}
+  {% if show_form03 %}<a class="btn btn-primary" target="_blank" href="{% url 'report_pdf' ev.pk %}">Report (PDF)</a>{% endif %}
+ </div>
+</div>
+{% if show_lessons %}<div class="mt-3">{% include "tracker/_form_nav.html" with active="overview" %}</div>{% endif %}
+{% if ev.reviewer_comment %}<div class="alert alert-warning mt-3"><strong>Reader's comment:</strong> {{ ev.reviewer_comment }}</div>{% endif %}
+{% if show_form03 %}
+<div class="card shadow-sm my-3"><div class="card-body">
+ <h6>Overall effectiveness {% if ev.overall_grade %}<span class="badge grade-{{ ev.overall_grade }} ms-1">{{ ev.overall_grade }} &middot; {{ ev.overall_name }}</span>{% else %}: -{% endif %}</h6>
+ <p class="mb-0">{{ ev.summary|linebreaksbr|default:"No summary yet." }}</p>
+</div></div>
+{% if ev.school_description or ev.does_well or ev.should_improve %}
+<div class="card shadow-sm mb-3"><div class="card-body small">
+ {% if ev.school_description %}<p><strong>Description of the school:</strong> {{ ev.school_description|linebreaksbr }}</p>{% endif %}
+ {% if ev.does_well %}<p><strong>What the school does well:</strong> {{ ev.does_well|linebreaksbr }}</p>{% endif %}
+ {% if ev.should_improve %}<p class="mb-0"><strong>What the school should do to improve:</strong> {{ ev.should_improve|linebreaksbr }}</p>{% endif %}
+</div></div>
+{% endif %}
+{% for b in blocks %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <div class="d-flex justify-content-between flex-wrap">
+  <h6 class="mb-1">1.{{ b.grade.aspect.number }} {{ b.grade.aspect.name }}</h6>
+  <span><strong>{{ b.grade.grade|default:"-" }} {{ b.grade.grade_name }}</strong>
+   {% if b.suggested and b.suggested != b.grade.grade %}<span class="small text-muted"> (ratings suggested {{ b.suggested }})</span>{% endif %}</span>
+ </div>
+ <div class="row small g-2">
+  <div class="col-md-4"><strong>Strengths</strong><br>{{ b.grade.strengths|linebreaksbr|default:"-" }}</div>
+  <div class="col-md-4"><strong>Areas for improvement</strong><br>{{ b.grade.areas_for_improvement|linebreaksbr|default:"-" }}</div>
+  <div class="col-md-4"><strong>Follow-up actions</strong><br>{{ b.grade.follow_up_actions|linebreaksbr|default:"-" }}</div>
+ </div>
+ <details class="mt-2"><summary class="small text-primary" style="cursor:pointer">Indicator ratings ({{ b.rated }} of {{ b.total }} rated)</summary>
+  <div class="mt-2">{% include "tracker/_rating_table.html" with rows=b.rows stem=b.stem readonly=True %}</div>
+ </details>
+</div></div>
+{% endfor %}
+{% else %}
+<div class="alert alert-secondary my-3">Form 03 (the seven Aspects) and Form 02 (school records) are filled in by the lead evaluator of this visit. Use the Form 01 and Form 04 tabs above for your part.</div>
+{% endif %}
+{% if externals %}<p class="small"><strong>External evaluators:</strong>
+ {% for x in externals %}{{ x }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+{% if can_review %}
+<div class="card border-info my-3"><div class="card-body">
+ <h6>Reader decision</h6>
+ <form method="post" action="{% url 'evaluation_review' ev.pk %}">{% csrf_token %}
+  <textarea name="comment" class="form-control mb-2" rows="2" placeholder="Comment (required if returning the report)"></textarea>
+  <button name="decision" value="approve" class="btn btn-success">Approve report</button>
+  <button name="decision" value="return" class="btn btn-warning">Return for changes</button>
+ </form></div></div>
+{% endif %}
+<div class="d-flex justify-content-between align-items-center mt-4"><h5>Recommendations</h5>
+{% if can_add_rec %}<a class="btn btn-sm btn-primary" href="{% url 'recommendation_add' ev.pk %}">Add recommendation</a>{% endif %}</div>
+<table class="table bg-white"><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>
+{% for r in recs %}<tr><td><a href="{% url 'recommendation_detail' r.pk %}">{{ r.action_required|truncatechars:90 }}</a></td><td>{{ r.owner }}</td><td>{{ r.due_date }}</td>
+<td>{% if r.is_overdue %}<span class="badge badge-overdue">Overdue</span>{% else %}<span class="badge text-bg-secondary">{{ r.get_status_display }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">None recorded.</td></tr>{% endfor %}
+</tbody></table>
+{% if follow %}<h5 class="mt-4">Follow-through</h5><ul>{% for f in follow %}<li><a href="{% url 'followthrough_detail' f.pk %}">Planned {{ f.planned_date }}</a> - {{ f.status|lower }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

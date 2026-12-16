@@ -1,0 +1,129 @@
+/* QA Inspection Tracker theme. The 60-30-10 colour rule: about 60% white (pages, cards, forms), about 30% green
+   (side menu, buttons, headings, links) and about 10% gold (small accents only). Colours are set once here
+   (REUSABILITY) and used everywhere. */
+:root{
+  --green-900:#0B3D2E; --green-800:#0F5132; --green-700:#146c43; --green-100:#E3F1E8;
+  --gold-500:#C9A227; --gold-400:#E0B93A; --gold-100:#FBF3D5;
+  --paper:#FFFFFF; --mist:#F4F7F5; --line:#E3EAE5; --ink:#1d2b24; --muted:#6b7a72;
+  --bs-primary:#146c43; --bs-primary-rgb:20,108,67; --bs-link-color:#146c43; --bs-link-hover-color:#0F5132;
+  --bs-body-bg:var(--paper); --bs-body-color:var(--ink); --bs-body-font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+body{background:var(--paper);color:var(--ink)}
+
+/* buttons */
+.btn-primary{--bs-btn-bg:var(--green-700);--bs-btn-border-color:var(--green-700);--bs-btn-hover-bg:var(--green-800);--bs-btn-hover-border-color:var(--green-800);
+  --bs-btn-active-bg:var(--green-900);--bs-btn-active-border-color:var(--green-900);--bs-btn-disabled-bg:var(--green-700);--bs-btn-disabled-border-color:var(--green-700)}
+.btn-outline-primary{--bs-btn-color:var(--green-700);--bs-btn-border-color:var(--green-700);--bs-btn-hover-bg:var(--green-700);--bs-btn-hover-border-color:var(--green-700);--bs-btn-active-bg:var(--green-800)}
+.btn{border-radius:10px}
+.form-control,.form-select{border-radius:10px;border-color:#cfd8d2}
+.form-control:focus,.form-select:focus{border-color:var(--gold-500);box-shadow:0 0 0 .2rem rgba(201,162,39,.25)}
+.form-check-input:checked{background-color:var(--green-700);border-color:var(--green-700)}
+
+/* layout: dark green side menu */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:250px;background:linear-gradient(180deg,var(--green-900),#082b21);color:#d7e8de;flex-shrink:0}
+.sidebar .brand{display:flex;gap:.75rem;align-items:center;padding:1.25rem 1.25rem 1rem;text-decoration:none;color:#fff}
+.sidebar .brand-mark{width:42px;height:42px;border-radius:12px;background:var(--gold-500);color:var(--green-900);display:grid;place-items:center;font-size:1.3rem}
+.sidebar .brand small{display:block;color:var(--gold-400);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+.sidebar .nav-link{color:#cfe3d7;border-radius:10px;margin:2px 12px;padding:.6rem .85rem;display:flex;gap:.7rem;align-items:center}
+.sidebar .nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .nav-link.active{background:var(--gold-500);color:var(--green-900);font-weight:600}
+.sidebar .nav-section{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#86a898;padding:1rem 1.5rem .3rem}
+.sidebar .user-box{margin:auto 12px 14px;padding:.8rem;border-radius:12px;background:rgba(255,255,255,.07);font-size:.85rem}
+.sidebar .user-box .role{color:var(--gold-400);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.content-area{flex:1;min-width:0}
+.topbar{background:#fff;border-bottom:3px solid var(--gold-500)}
+.page{padding:1.5rem 1.75rem 3rem;max-width:1280px}
+@media (max-width:991.98px){.page{padding:1rem 1rem 3rem}}
+.offcanvas-lg.sidebar{--bs-offcanvas-width:260px}
+
+/* cards */
+.card{border:0;border-radius:16px;box-shadow:0 2px 10px rgba(11,61,46,.08)}
+.card.shadow-sm{box-shadow:0 2px 10px rgba(11,61,46,.08)!important}
+.card-stat{border-left:5px solid var(--gold-500);overflow:hidden}
+.card-stat .fs-3{font-weight:700;color:var(--green-800)}
+h4,h5,h6{color:var(--green-900)}
+h4{font-weight:700}
+
+/* tables */
+.table{--bs-table-bg:transparent}
+.table thead th{background:var(--green-100);color:var(--green-900);border-bottom:2px solid var(--gold-500);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+.table-hover tbody tr:hover{background:var(--gold-100)}
+
+/* form navigation tabs */
+.nav-pills .nav-link{color:var(--green-800);border-radius:999px;background:#fff;margin-right:.35rem;margin-bottom:.35rem;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.nav-pills .nav-link.active{background:var(--green-700);color:#fff}
+.nav-pills .badge{background:var(--gold-500)!important;color:var(--green-900)!important}
+
+/* grade badges */
+.grade-1{background:#146c43;color:#fff}.grade-2{background:#5aa65f;color:#fff}.grade-3{background:#E0B93A;color:#3a2f06}
+.grade-4{background:#e07b39;color:#fff}.grade-5{background:#b02a37;color:#fff}
+.badge-overdue{background:#b02a37}
+.alert{border:0;border-radius:12px}
+.alert-info{background:var(--green-100);color:var(--green-900)}
+.alert-warning{background:var(--gold-100);color:#5a4706}
+
+/* sign in page */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:1.5rem;
+  background:radial-gradient(circle at 15% 20%,rgba(201,162,39,.25),transparent 40%),linear-gradient(135deg,var(--green-900),var(--green-700))}
+.login-card{max-width:880px;width:100%;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);background:#fff;display:grid;grid-template-columns:1fr 1fr}
+.login-side{background:var(--green-900);color:#e5f1ea;padding:2.5rem;display:flex;flex-direction:column;justify-content:center;border-right:6px solid var(--gold-500)}
+.login-side .brand-mark{width:56px;height:56px;border-radius:16px;background:var(--gold-500);color:var(--green-900);display:grid;place-items:center;font-size:1.7rem;margin-bottom:1rem}
+.login-side ul{list-style:none;padding:0;margin:1.2rem 0 0;font-size:.92rem}
+.login-side li{margin:.4rem 0}.login-side li i{color:var(--gold-400);margin-right:.5rem}
+.login-form{padding:2.5rem}
+@media (max-width:767.98px){.login-card{grid-template-columns:1fr}.login-side{display:none}}
+
+/* status badges (evaluation workflow) */
+.status-draft{background:#6c757d;color:#fff}.status-submitted{background:var(--gold-500);color:var(--green-900)}
+.status-approved{background:var(--green-700);color:#fff}.status-returned{background:#e07b39;color:#fff}
+.badge.text-bg-secondary{background:var(--green-100)!important;color:var(--green-900)!important}
+.badge{border-radius:999px;font-weight:600;padding:.4em .7em}
+
+/* links use the theme green (Bootstrap reads its own RGB variable for links) */
+a{color:var(--green-700)} a:hover{color:var(--green-900)}
+.btn,.nav-link,.page-link{text-decoration:none}
+.sidebar a{text-decoration:none}
+.card{--bs-card-bg:#fff}
+.error-box{max-width:520px;margin:4rem auto;text-align:center}
+.error-box .code{font-size:4rem;font-weight:800;color:var(--gold-500);line-height:1}
+.form-control,.form-select{background-color:#fff}
+.form-control:disabled,.form-control[readonly]{background-color:#eef2ee}
+
+/* save status pill, plain error messages and restore bar (autosave.js) */
+.qa-status{position:fixed;right:16px;bottom:16px;z-index:2000;max-width:min(460px,calc(100vw - 32px));display:none;align-items:center;gap:.75rem;
+  padding:.65rem .9rem;border-radius:14px;color:#fff;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.qa-saving{background:var(--green-800)} .qa-saved{background:var(--green-700)} .qa-error{background:#8a1f2b}
+.qa-status-actions{display:flex;gap:.4rem;flex-shrink:0}
+.qa-problems{margin:.35rem 0 0;padding-left:1.1rem;font-size:.82rem}
+.qa-restore{border-radius:12px}
+
+
+/* ---- 60-30-10 refinements: white first, green second, gold only as an accent ---- */
+body{background:#fff}
+.card{border:1px solid var(--line);box-shadow:0 1px 4px rgba(11,61,46,.06)}
+.card.shadow-sm{box-shadow:0 1px 4px rgba(11,61,46,.06)!important}
+.card-stat{border-left:4px solid var(--gold-500)}
+.table thead th{background:var(--mist);color:var(--green-800);border-bottom:2px solid var(--line)}
+.table-hover tbody tr:hover{background:var(--mist)}
+.nav-pills .nav-link{border:1px solid var(--line);box-shadow:none}
+.nav-pills .nav-link.active{background:var(--green-700);border-color:var(--green-700)}
+.topbar{border-bottom:2px solid var(--gold-500)}
+.form-control,.form-select{border-color:#d5dfd8}
+/* side menu (the 30%): gold only marks where you are, as a thin bar */
+.sidebar .nav-link.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--gold-500)}
+.sidebar .brand-mark{background:var(--gold-500)}
+/* alerts stay quiet */
+.alert-info,.alert-secondary{background:var(--mist);color:var(--green-900);border:1px solid var(--line)}
+.alert-warning{background:var(--gold-100);color:#5a4706;border:1px solid #efdfa0}
+.card-continue{border-left:4px solid var(--gold-500)}
+/* sign-in: white page, one green panel, a gold line */
+.login-wrap{background:#fff}
+.login-card{border:1px solid var(--line);box-shadow:0 12px 36px rgba(11,61,46,.14)}
+.login-side{background:linear-gradient(160deg,var(--green-800),var(--green-900));border-right:5px solid var(--gold-500)}
+.login-form h4{color:var(--green-900)}
+@media (max-width:767.98px){.login-wrap{padding:1rem}}
+
+/* Empty screens: a calm message that says what to do next */
+.empty-state{text-align:center;color:#5b6b61;padding:2rem 1rem !important}
+.empty-state .bi{display:block;font-size:1.8rem;color:var(--green-700);margin-bottom:.4rem}

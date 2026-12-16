@@ -1,0 +1,49 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h4 class="mb-0">{% if obs %}Edit lesson observation {{ obs.observation_no }}{% else %}New lesson observation{% endif %} <small class="text-muted">Form 01</small></h4>
+<p class="text-muted">{{ ev.school }} &middot; visit {{ ev.visit_date }}</p>
+{% include "tracker/_form_nav.html" with active="form01" can_edit=True %}
+{% if form.errors %}<div class="alert alert-danger">Please correct the highlighted fields.</div>{% endif %}
+<form method="post" data-autosave="{% if obs %}server{% else %}local{% endif %}">{% csrf_token %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>Background information</h6>
+ <div class="row g-2">
+  {% for field in form.background_fields %}
+  <div class="col-md-4"><label class="form-label small mb-0">{{ field.label }}</label>{{ field }}
+   {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+ </div>
+</div></div>
+
+{% for g in groups %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>{{ g.area|upper }}</h6>
+ {% include "tracker/_rating_table.html" with rows=g.rows %}
+</div></div>
+{% endfor %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <div class="row g-2">
+  {% for field in form.closing_fields %}
+  <div class="col-md-6"><label class="form-label small mb-0">{{ field.label }}</label>{{ field }}</div>
+  {% endfor %}
+ </div>
+ <hr>
+ <div class="row g-2">
+  {% for field in form.evaluator_fields %}
+  <div class="col-md-4"><label class="form-label small mb-0">{{ field.label }}</label>{{ field }}</div>
+  {% endfor %}
+ </div>
+</div></div>
+{% if obs %}<button class="btn btn-outline-primary" name="save">Save and keep editing</button>
+<button class="btn btn-primary" name="finish">Save and finish</button>{% else %}<button class="btn btn-primary">Save lesson observation</button>{% endif %}
+<a class="btn btn-link" href="{% url 'lesson_list' ev.pk %}">Cancel</a>
+</form>
+<script>
+document.querySelectorAll('.clear-rating').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    btn.closest('tr').querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+  });
+});
+</script>
+{% endblock %}

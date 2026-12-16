@@ -1,0 +1,10 @@
+{% load access %}
+{% comment %}REUSABLE COMPONENT: the row of links between the forms of one evaluation.
+   Context: ev, active (overview, form03, form01, form02, form04), can_edit.{% endcomment %}
+<ul class="nav nav-pills mb-3 small">
+ <li class="nav-item"><a class="nav-link {% if active == 'overview' %}active{% endif %}" href="{% url 'evaluation_detail' ev.pk %}">Overview</a></li>
+ {% if can_edit and ev|lead_forms_editable:user %}<li class="nav-item"><a class="nav-link {% if active == 'form03' %}active{% endif %}" href="{% url 'evaluation_edit' ev.pk %}">Form 03 Evaluator's instrument</a></li>{% endif %}
+ <li class="nav-item"><a class="nav-link {% if active == 'form01' %}active{% endif %}" href="{% url 'lesson_list' ev.pk %}">Form 01 Lessons <span class="badge text-bg-secondary">{{ ev.lessons_observed }}</span></a></li>
+ {% if ev|lead_forms_visible:user %}<li class="nav-item"><a class="nav-link {% if active == 'form02' %}active{% endif %}" href="{% url 'evaluation_records' ev.pk %}">Form 02 School records <span class="badge text-bg-secondary">{{ ev.records_checked }}/34</span></a></li>{% endif %}
+ <li class="nav-item"><a class="nav-link {% if active == 'form04' %}active{% endif %}" href="{% url 'evaluation_enrolment' ev.pk %}">Form 04 Enrolment and staff <span class="badge text-bg-secondary">{{ ev.classes_filled }}/6</span></a></li>
+</ul>

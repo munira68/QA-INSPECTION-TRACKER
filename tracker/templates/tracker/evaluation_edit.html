@@ -1,0 +1,127 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="mb-2">
+ <h4 class="mb-0">{{ ev.school }} <small class="text-muted">visit {{ ev.visit_date }}</small></h4>
+ <span class="text-muted">Form 03: External Evaluator's Instrument</span>
+</div>
+{% include "tracker/_form_nav.html" with active="form03" can_edit=True %}
+{% if ev.reviewer_comment %}<div class="alert alert-warning"><strong>Reader's comment:</strong> {{ ev.reviewer_comment }}</div>{% endif %}
+{% if errors %}<div class="alert alert-danger"><strong>Your work is saved, but the report cannot be submitted yet:</strong>
+ <ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% if form.errors %}<div class="alert alert-danger">Please correct the highlighted fields.</div>{% endif %}
+
+<form method="post" data-autosave="server">{% csrf_token %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>School profile <small class="text-muted">(kept on the school record; the administrator updates it under Schools)</small></h6>
+ <div class="row small g-2">
+  <div class="col-md-4"><strong>School:</strong> {{ school.name }}</div>
+  <div class="col-md-4"><strong>LGA:</strong> {{ school.lga }}</div>
+  <div class="col-md-4"><strong>Code:</strong> {{ school.school_code|default:"-" }}</div>
+  <div class="col-md-4"><strong>Ownership:</strong> {{ school.get_school_type_display }}</div>
+  <div class="col-md-4"><strong>Level:</strong> {{ school.get_level_display|default:"-" }}</div>
+  <div class="col-md-4"><strong>Mode:</strong> {{ school.get_operational_mode_display|default:"-" }}</div>
+  <div class="col-md-4"><strong>Head:</strong> {{ school.head_name|default:"-" }}</div>
+  <div class="col-md-4"><strong>Phone:</strong> {{ school.head_phone|default:"-" }}</div>
+  <div class="col-md-4"><strong>Lessons observed:</strong> {{ ev.lessons_observed }}</div>
+ </div>
+ <hr>
+ <div class="row g-2">
+  {% for field in form.number_fields %}
+  <div class="col-md-3"><label class="form-label small mb-0">{{ field.label }}</label>{{ field }}
+   {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+ </div>
+ {% for field in form.text_fields %}
+  <div class="mt-2"><label class="form-label small mb-0">{{ field.label }}</label>{{ field }}</div>
+ {% endfor %}
+</div></div>
+
+{% for b in blocks %}
+<div class="card shadow-sm mb-3 aspect-card" data-aspect="{{ b.grade.aspect.number }}" data-suggested="{{ b.suggested|default_if_none:'' }}"><div class="card-body">
+ <div class="d-flex justify-content-between flex-wrap">
+  <h6>1.{{ b.grade.aspect.number }} {{ b.grade.aspect.name|upper }}</h6>
+  <span class="small text-muted"><span class="rated-count">{{ b.rated }}</span> of {{ b.total }} indicators rated</span>
+ </div>
+ <p class="small text-muted mb-2">{{ b.grade.aspect.key_issues }}</p>
+ {% include "tracker/_rating_table.html" with rows=b.rows stem=b.stem %}
+ {% if b.lesson_hint %}
+ <div class="alert alert-info py-2 small">Hint from Form 01: {{ b.lesson_hint.lessons }} lesson{{ b.lesson_hint.lessons|pluralize }} observed,
+  average rating {{ b.lesson_hint.average }} ({{ b.lesson_hint.grade }} - {{ b.lesson_hint.name }}).</div>
+ {% endif %}
+ <p class="small mb-1">Clearly indicate strengths and areas for improvement identified. State what follow-up actions are necessary.</p>
+ <div class="row g-2">
+  <div class="col-md-4"><label class="form-label small mb-0">Strengths</label>
+   <textarea name="strengths_{{ b.grade.aspect.number }}" rows="3" class="form-control">{{ b.grade.strengths }}</textarea></div>
+  <div class="col-md-4"><label class="form-label small mb-0">Areas for improvement</label>
+   <textarea name="improve_{{ b.grade.aspect.number }}" rows="3" class="form-control">{{ b.grade.areas_for_improvement }}</textarea></div>
+  <div class="col-md-4"><label class="form-label small mb-0">Follow-up actions</label>
+   <textarea name="follow_{{ b.grade.aspect.number }}" rows="3" class="form-control">{{ b.grade.follow_up_actions }}</textarea></div>
+ </div>
+ <div class="row g-2 mt-2 align-items-end">
+  <div class="col-md-4"><label class="form-label small mb-0">Summary judgement on {{ b.grade.aspect.name }} grade</label>
+   <select name="grade_{{ b.grade.aspect.number }}" class="form-select grade-select"><option value="">Grade...</option>
+   {% for v, label in grade_choices %}<option value="{{ v }}" {% if b.grade.grade == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-8 small"><span class="suggest text-muted">{% if b.suggested %}Suggested from the ratings: {{ b.suggested }} - {{ b.suggested_name }} (average {{ b.average }}).{% else %}No indicators rated yet.{% endif %}</span>
+   <button type="button" class="btn btn-sm btn-outline-secondary ms-2 use-suggestion">Use suggestion</button></div>
+ </div>
+</div></div>
+{% endfor %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+ <h6>1.8 Overall effectiveness: how effective is the school?</h6>
+ {{ form.overall_grade.errors }}<div class="mb-2" style="max-width:24rem">{{ form.overall_grade }}</div>
+ <label class="form-label small mb-0">Summary of main findings</label>
+ <div>{{ form.summary }}</div>
+ <hr>
+ <h6>External evaluators</h6>
+ <div id="externals">
+ {% for x in externals %}
+  <div class="row g-2 mb-1 ext-row"><div class="col-md-6"><input class="form-control" name="ext_name_{{ forloop.counter }}" placeholder="Name of external evaluator" value="{{ x.name|default:'' }}"></div>
+  <div class="col-md-6"><input class="form-control" name="ext_org_{{ forloop.counter }}" placeholder="Organisation" value="{{ x.organisation|default:'' }}"></div></div>
+ {% endfor %}
+ </div>
+ <button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="add-ext">Add another evaluator</button>
+</div></div>
+
+<button class="btn btn-outline-primary" name="save">Save draft</button>
+<button class="btn btn-primary" name="submit">Submit to QA Readers</button>
+<a class="btn btn-link" href="{% url 'evaluation_detail' ev.pk %}">Back</a>
+</form>
+
+<script>
+(function () {
+  var names = {1: "Outstanding", 2: "Good", 3: "Fair", 4: "Poor", 5: "Very poor"};
+  function refresh(card) {
+    var checked = card.querySelectorAll('input[type=radio]:checked');
+    card.querySelector('.rated-count').textContent = checked.length;
+    var out = card.querySelector('.suggest');
+    if (!checked.length) { out.textContent = 'No indicators rated yet.'; card.dataset.suggested = ''; return; }
+    var sum = 0; checked.forEach(function (r) { sum += +r.value; });
+    var avg = sum / checked.length, g = Math.round(avg + 1e-9);
+    card.dataset.suggested = g;
+    out.textContent = 'Suggested from the ratings: ' + g + ' - ' + names[g] + ' (average ' + avg.toFixed(1) + ').';
+  }
+  document.querySelectorAll('.aspect-card').forEach(function (card) {
+    card.addEventListener('change', function (e) { if (e.target.type === 'radio') refresh(card); });
+    card.querySelector('.use-suggestion').addEventListener('click', function () {
+      if (card.dataset.suggested) card.querySelector('.grade-select').value = card.dataset.suggested;
+    });
+    card.querySelectorAll('.clear-rating').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btn.closest('tr').querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+        refresh(card);
+      });
+    });
+  });
+  var box = document.getElementById('externals');
+  document.getElementById('add-ext').addEventListener('click', function () {
+    var n = box.querySelectorAll('.ext-row').length + 1;
+    var row = document.createElement('div'); row.className = 'row g-2 mb-1 ext-row';
+    row.innerHTML = '<div class="col-md-6"><input class="form-control" name="ext_name_' + n + '" placeholder="Name of external evaluator"></div>' +
+                    '<div class="col-md-6"><input class="form-control" name="ext_org_' + n + '" placeholder="Organisation"></div>';
+    box.appendChild(row);
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+{% block title %}We could not find that page{% endblock %}
+{% block content %}{% block content_anon %}
+<div class="card error-box"><div class="card-body p-5">
+ <div class="code">404</div>
+ <h4 class="mt-2">We could not find that page</h4>
+ <p class="text-muted">It may have been deleted or moved, or you may not be allowed to see it. Check the address, or go back and use the menu.</p>
+ <div class="d-flex gap-2 justify-content-center flex-wrap">
+  
+  <button class="btn btn-outline-primary" onclick="history.back()">Go back</button>
+  <a class="btn btn-outline-primary" href="/">Dashboard</a>
+ </div>
+</div></div>
+{% endblock %}{% endblock %}

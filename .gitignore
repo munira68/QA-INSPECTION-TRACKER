@@ -4,6 +4,10 @@ __pycache__/
 venv/
 .venv/
 
+# Local database and uploaded files (never publish these)
+db.sqlite3
+media/
+
 # Tester accounts and any real data
 tester_accounts.csv
 testers.csv

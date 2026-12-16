@@ -1,0 +1,30 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+ <div><h4 class="mb-0">Lesson observations (Form 01)</h4>
+  <span class="text-muted">{{ ev.school }} &middot; visit {{ ev.visit_date }}</span></div>
+ <div class="d-flex gap-2">
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'lesson_new' ev.pk %}">Add a lesson observation</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="{% url 'evaluation_detail' ev.pk %}">Back to evaluation</a>
+ </div>
+</div>
+{% include "tracker/_form_nav.html" with active="form01" %}
+{% if hint.lessons %}
+<div class="alert alert-info py-2">{{ hint.lessons }} lesson{{ hint.lessons|pluralize }} observed. Average rating across all lessons:
+ <strong>{{ hint.average }}</strong> ({{ hint.grade }} - {{ hint.name }}). This is shown as a hint when grading Aspect 3 (Teaching and learning).</div>
+{% endif %}
+<table class="table bg-white table-hover align-middle">
+ <thead><tr><th>No.</th><th>Teacher</th><th>Class</th><th>Subject</th><th>Topic</th><th>Result</th><th></th></tr></thead>
+ <tbody>
+ {% for l in lessons %}
+  <tr><td>{{ l.observation_no }}</td><td>{{ l.teacher_name }}</td><td>{{ l.class_name }}</td><td>{{ l.subject }}</td>
+   <td>{{ l.topic|default:"-" }}</td>
+   <td>{% if l.overall_grade %}<strong>{{ l.overall_grade }} {{ l.overall_name }}</strong> <span class="small text-muted">(avg {{ l.average_rating }})</span>{% else %}<span class="text-muted">not rated</span>{% endif %}</td>
+   <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'lesson_detail' l.pk %}">View</a>
+    {% if can_edit %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'lesson_edit' ev.pk l.pk %}">Edit</a>
+    <form method="post" action="{% url 'lesson_delete' l.pk %}" class="d-inline" data-optimistic="delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="7" class="empty-state"><i class="bi bi-journal-check"></i>No lessons observed yet. Use the button above to record the first lesson.</td></tr>
+ {% endfor %}
+ </tbody>
+</table>
+{% endblock %}

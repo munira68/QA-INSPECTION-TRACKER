@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<a href="{% url 'evaluation_detail' rec.evaluation.pk %}">&larr; {{ rec.evaluation.school }}</a>
+<div class="card shadow-sm my-3"><div class="card-body">
+ <h5>{{ rec.action_required }}</h5>
+ <p class="mb-1"><strong>Aspect:</strong> {{ rec.aspect|default:"-" }}</p>
+ <p class="mb-1"><strong>Owner:</strong> {{ rec.owner }}</p>
+ <p class="mb-1"><strong>Due:</strong> {{ rec.due_date }}</p>
+ <p class="mb-0"><strong>Status:</strong> {% if rec.is_overdue %}<span class="badge badge-overdue">Overdue</span> {% endif %}<span id="rec-status">{{ rec.get_status_display }}</span></p>
+</div></div>
+{% if form %}
+<div class="card shadow-sm mb-3"><div class="card-body"><h6>Update status</h6>
+ <form method="post" enctype="multipart/form-data" data-optimistic="status">{% csrf_token %}
+ {{ form.non_field_errors }}
+ {% for field in form %}<div class="mb-2"><label class="form-label">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+ <button class="btn btn-primary">Save update</button></form></div></div>
+{% endif %}
+<h6>History</h6>
+<table class="table table-sm bg-white"><thead><tr><th>When</th><th>By</th><th>Change</th><th>Note</th><th>Evidence</th></tr></thead><tbody id="history-body">
+{% for u in updates %}<tr><td>{{ u.updated_at|date:"d M Y H:i" }}</td><td>{{ u.updated_by.get_full_name|default:u.updated_by.username }}</td><td>{{ u.old_status }} &rarr; {{ u.new_status }}</td><td>{{ u.note }}</td>
+<td>{% if u.evidence_file %}<a href="{{ u.evidence_file.url }}" target="_blank">File</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">No updates yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

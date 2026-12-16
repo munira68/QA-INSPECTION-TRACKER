@@ -1,0 +1,37 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-speedometer2 me-2 text-success"></i>Dashboard</h4>
+{% if unfinished %}
+<div class="card shadow-sm mb-3 card-continue"><div class="card-body">
+ <h6 class="mb-2"><i class="bi bi-play-circle me-1"></i>Continue where you stopped</h6>
+ <div class="list-group list-group-flush">
+ {% for u in unfinished %}
+  <div class="list-group-item d-flex justify-content-between align-items-center gap-3 px-0">
+   <div><div class="fw-semibold">{{ u.title }} <span class="badge text-bg-secondary">{{ u.kind }}</span></div>
+    <div class="small text-muted">{{ u.progress }}</div></div>
+   <a class="btn btn-sm btn-primary" href="{{ u.url }}">Continue</a>
+  </div>
+ {% endfor %}
+ </div>
+</div></div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+ <div class="col-6 col-md-2"><div class="card card-stat"><div class="card-body"><div class="small text-muted">Evaluations</div><div class="fs-3">{{ n_evals }}</div></div></div></div>
+ <div class="col-6 col-md-2"><div class="card card-stat"><div class="card-body"><div class="small text-muted">Open</div><div class="fs-3">{{ n_open }}</div></div></div></div>
+ <div class="col-6 col-md-2"><div class="card card-stat"><div class="card-body"><div class="small text-muted">In progress</div><div class="fs-3">{{ n_progress }}</div></div></div></div>
+ <div class="col-6 col-md-2"><div class="card card-stat"><div class="card-body"><div class="small text-muted">Awaiting check</div><div class="fs-3">{{ n_resolved }}</div></div></div></div>
+ <div class="col-6 col-md-2"><div class="card card-stat"><div class="card-body"><div class="small text-muted">Verified</div><div class="fs-3">{{ n_verified }}</div></div></div></div>
+ <div class="col-6 col-md-2"><div class="card card-stat" style="border-color:#b02a37"><div class="card-body"><div class="small text-muted">Overdue</div><div class="fs-3 text-danger">{{ n_overdue }}</div></div></div></div>
+</div>
+{% if n_ft_due %}<div class="alert alert-warning">{{ n_ft_due }} follow-through evaluation(s) are due. <a href="{% url 'followthrough_list' %}">Open follow-through</a></div>{% endif %}
+{% if awaiting_review %}<div class="alert alert-info">{{ awaiting_review }} evaluation(s) are waiting for your review. <a href="{% url 'evaluation_list' %}">Open evaluations</a></div>{% endif %}
+<div class="card shadow-sm"><div class="card-body">
+ <h6>Overdue recommendations</h6>
+ {% if overdue %}
+ <table class="table table-sm"><thead><tr><th>School</th><th>Action</th><th>Owner</th><th>Due</th></tr></thead><tbody>
+ {% for r in overdue %}<tr><td>{{ r.evaluation.school }}</td><td><a href="{% url 'recommendation_detail' r.pk %}">{{ r.action_required|truncatechars:70 }}</a></td><td>{{ r.owner }}</td><td class="text-danger">{{ r.due_date }}</td></tr>{% endfor %}
+ </tbody></table>
+ {% else %}<p class="text-muted mb-0">Nothing is overdue.</p>{% endif %}
+</div></div>
+{% endblock %}
