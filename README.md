@@ -33,7 +33,7 @@ Then open `http://127.0.0.1:8000/` and sign in with `lead1`, `evaluator1`, `read
 For the user test, the system was put online on a free PythonAnywhere account, with WhiteNoise serving the page styles. A live site needs three settings read from the environment, so that no secret is written in the code: `QA_SECRET_KEY`, `QA_DEBUG=0` and `QA_ALLOWED_HOSTS`. See `.env.example` for the names. The database, uploaded files and tester accounts are kept out of this repository.
 
 ## Limits
-This is an academic prototype. It needs an internet connection, uses SQLite and free hosting, and evidence upload is basic (no photo preview yet). Twelve colleagues tested it once, with a mean usability score of 61.0 out of 100, so the result describes this setting only. It is not an official release of the Authority and is not ready to hold real school records.
+This is an academic prototype. It needs an internet connection, uses SQLite and free hosting (available on Pythonanywhere until 21st December 2026), and evidence upload is basic (no photo preview yet). Twelve colleagues tested it once, with a mean usability score of 61.0 out of 100, so the result describes this setting only. It is not an official release of the Authority and is not ready to hold real school records.
 
 ## Author
 **Munira Mahdi Abubakar** · [LinkedIn](https://www.linkedin.com/in/munira-abubakar-6575b6282?utm_source=share_via&utm_content=profile&utm_medium=member_android)
